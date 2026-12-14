@@ -61,7 +61,25 @@
 
       <!-- 현재 날씨 + 나들이 지수 -->
       <article class="card current-card" id="currentCard">
-        <p class="card-placeholder">도시를 고르면 현재 날씨가 여기에 나와요</p>
+        <!-- 이 안은 날씨를 받을 때마다 jQuery로 다시 그림 -->
+        <div id="currentBody">
+          <p class="card-placeholder">도시를 고르면 현재 날씨가 여기에 나와요</p>
+        </div>
+
+        <!-- 나들이 지수 계산 기준 (S4: slideToggle로 펼치기/접기) -->
+        <button type="button" id="btnCriteria" class="btn-criteria"
+                aria-expanded="false" aria-controls="criteriaPanel">계산 기준 보기 ▼</button>
+        <div id="criteriaPanel" class="criteria-panel">
+          <p>100점에서 시작해서 아래 조건마다 점수를 뺍니다. (0~100점)</p>
+          <ul>
+            <li>🌡️ <b>기온</b>: 최고기온 15~25°C는 감점 없음, 벗어난 1°C마다 −3점</li>
+            <li>☔ <b>비</b>: 강수확률 × 0.5점 (예: 60% → −30점)</li>
+            <li>💨 <b>바람</b>: 최대풍속 20km/h 초과분 1km/h마다 −1점</li>
+            <li>⛈️ <b>날씨</b>: 뇌우 −20점, 눈 −10점</li>
+          </ul>
+          <p class="criteria-grades">80점 이상 최고예요 😆 · 60~79 좋아요 🙂 · 40~59 그럭저럭 😐 · 39 이하 집이 최고 🏠</p>
+          <p class="criteria-note">※ 겨울에는 기온 감점 때문에 점수가 전체적으로 낮게 나올 수 있어요.</p>
+        </div>
       </article>
 
       <!-- 7일 예보 -->
@@ -95,6 +113,9 @@
       </article>
     </section>
   </main>
+
+  <!-- 처리 완료 토스트 (S4: fadeIn → delay → fadeOut) -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <!-- ===== 푸터 ===== -->
   <footer class="site-footer">

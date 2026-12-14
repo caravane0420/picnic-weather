@@ -145,7 +145,7 @@ const UI = {
   renderCurrent: function (city, data, isFavorite) {
     const current = data.current;
     const info = getWeatherInfo(current.weather_code);
-    const $card = $('#currentCard').empty();
+    const $card = $('#currentBody').empty();
 
     // 1) 머리: 도시 이름 + 즐겨찾기 별 + 새로고침 버튼
     const $head = $('<div>').addClass('current-head').appendTo($card);
@@ -342,6 +342,21 @@ const UI = {
       name = '내일';
     }
     return name + '(' + Number(parts[1]) + '/' + Number(parts[2]) + ')';
+  },
+
+  /**
+   * 받침에 따라 조사 고르기: withJosa('강릉', '을', '를') → '강릉을', withJosa('서귀포', ...) → '서귀포를'
+   * 한글 글자 코드에서 (코드 - 44032) % 28 이 0이면 받침이 없는 글자
+   * @param {string} word
+   * @param {string} withBatchim - 받침이 있을 때 붙일 조사
+   * @param {string} withoutBatchim - 받침이 없을 때 붙일 조사
+   * @returns {string}
+   */
+  withJosa: function (word, withBatchim, withoutBatchim) {
+    const lastCode = word.charCodeAt(word.length - 1);
+    const isHangul = lastCode >= 44032 && lastCode <= 55203;
+    const hasBatchim = isHangul && (lastCode - 44032) % 28 !== 0;
+    return word + (hasBatchim ? withBatchim : withoutBatchim);
   },
 
   /**

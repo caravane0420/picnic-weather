@@ -104,19 +104,28 @@ function refreshFavorites() {
  * @param {string} cityId
  */
 function toggleFavorite(cityId) {
+  const city = findCity(cityId);
   const position = App.favorites.indexOf(cityId);
+  let added;
   if (position === -1) {
     App.favorites.push(cityId);
+    added = true;
   } else {
     App.favorites.splice(position, 1);
+    added = false;
   }
   AppStorage.saveFavorites(App.favorites);
   refreshFavorites();
 
   // 지금 보고 있는 도시라면 별 모양도 바꿈
   if (cityId === App.currentCityId) {
-    UI.updateStar(App.favorites.includes(cityId));
+    UI.updateStar(added);
+    Effects.popStar();                 // [S4] 별이 톡 커졌다 돌아오는 효과
   }
+
+  // [상태 안내: 처리 완료] 토스트로 결과 알림 (S4 효과로 등장)
+  const name = UI.withJosa(city.name, '을', '를');
+  Effects.toast(added ? '⭐ ' + name + ' 즐겨찾기에 추가했어요' : name + ' 즐겨찾기에서 뺐어요');
 }
 
 /**
@@ -148,6 +157,10 @@ async function loadWeather(city) {
     UI.renderForecast(days, bestIndex);
     UI.renderBestDay(days, bestIndex);
     HourlyChart.setData(data.hourly, data.current.time);
+
+    // [S4] 게이지 애니메이션 + [상태 안내: 처리 완료] 토스트
+    Effects.animateGauge(days[0].result.score);
+    Effects.toast('✅ ' + city.name + ' 날씨를 업데이트했어요');
   } catch (error) {
     if (myRequestId !== App.requestId) {
       return;
@@ -238,6 +251,11 @@ function bindEvents() {
   });
   $('#favoriteChips').on('click', '.chip-remove', function () {
     toggleFavorite($(this).closest('.chip').attr('data-id'));
+  });
+
+  // [S4] "계산 기준 보기" 버튼: 패널 펼치기/접기
+  $('#btnCriteria').on('click', function () {
+    Effects.toggleCriteria($(this));
   });
 
   // 차트 탭 버튼: 누른 탭만 active로 바꾸고 차트 데이터 교체
