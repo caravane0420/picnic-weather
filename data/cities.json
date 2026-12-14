@@ -1,0 +1,22 @@
+[
+  { "id": "seoul-nowon", "name": "서울 노원구", "region": "서울", "type": "도심", "lat": 37.65, "lon": 127.06, "desc": "인덕대학교가 있는 동네" },
+  { "id": "seoul-jongno", "name": "서울 종로구", "region": "서울", "type": "도심", "lat": 37.57, "lon": 126.98, "desc": "고궁과 오래된 골목이 많은 서울 도심" },
+  { "id": "incheon", "name": "인천", "region": "인천", "type": "도심", "lat": 37.46, "lon": 126.71, "desc": "공항과 항구가 있는 서해안 도시" },
+  { "id": "suwon", "name": "수원", "region": "경기", "type": "도심", "lat": 37.28, "lon": 127.03, "desc": "성곽을 따라 걷기 좋은 도시" },
+  { "id": "gapyeong", "name": "가평", "region": "경기", "type": "산·자연", "lat": 37.83, "lon": 127.51, "desc": "북한강과 계곡이 있는 휴양지" },
+  { "id": "chuncheon", "name": "춘천", "region": "강원", "type": "산·자연", "lat": 37.88, "lon": 127.73, "desc": "호수로 둘러싸인 도시" },
+  { "id": "pyeongchang", "name": "평창", "region": "강원", "type": "산·자연", "lat": 37.37, "lon": 128.39, "desc": "높은 산과 겨울 스포츠로 알려진 곳" },
+  { "id": "gangneung", "name": "강릉", "region": "강원", "type": "바다", "lat": 37.75, "lon": 128.88, "desc": "동해 바다와 커피거리" },
+  { "id": "sokcho", "name": "속초", "region": "강원", "type": "바다", "lat": 38.21, "lon": 128.59, "desc": "설악산과 동해 바다가 함께 있는 곳" },
+  { "id": "danyang", "name": "단양", "region": "충북", "type": "산·자연", "lat": 36.98, "lon": 128.37, "desc": "남한강과 절벽 풍경이 있는 곳" },
+  { "id": "daejeon", "name": "대전", "region": "대전", "type": "도심", "lat": 36.35, "lon": 127.38, "desc": "과학 도시로 알려진 중부권 도시" },
+  { "id": "jeonju", "name": "전주", "region": "전북", "type": "도심", "lat": 35.82, "lon": 127.15, "desc": "한옥마을과 음식으로 유명한 도시" },
+  { "id": "gwangju", "name": "광주", "region": "광주", "type": "도심", "lat": 35.15, "lon": 126.92, "desc": "예술과 문화 행사가 많은 도시" },
+  { "id": "yeosu", "name": "여수", "region": "전남", "type": "바다", "lat": 34.76, "lon": 127.66, "desc": "밤바다로 유명한 남해안 도시" },
+  { "id": "daegu", "name": "대구", "region": "대구", "type": "도심", "lat": 35.87, "lon": 128.60, "desc": "분지 지형이라 여름에 더운 도시" },
+  { "id": "gyeongju", "name": "경주", "region": "경북", "type": "산·자연", "lat": 35.84, "lon": 129.21, "desc": "신라 유적과 고분 공원이 있는 역사 도시" },
+  { "id": "busan", "name": "부산", "region": "부산", "type": "바다", "lat": 35.10, "lon": 129.03, "desc": "해수욕장이 많은 항구 도시" },
+  { "id": "tongyeong", "name": "통영", "region": "경남", "type": "바다", "lat": 34.85, "lon": 128.43, "desc": "작은 섬이 많은 남해안 항구" },
+  { "id": "jeju", "name": "제주", "region": "제주", "type": "바다", "lat": 33.51, "lon": 126.52, "desc": "바다와 오름을 함께 볼 수 있는 섬 도시" },
+  { "id": "seogwipo", "name": "서귀포", "region": "제주", "type": "바다", "lat": 33.25, "lon": 126.56, "desc": "한라산 남쪽의 따뜻한 해안 도시" }
+]
