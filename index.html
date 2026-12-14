@@ -56,6 +56,9 @@
 
     <!-- ===== 오른쪽: 날씨 정보 ===== -->
     <section class="content">
+      <!-- 상태 안내 박스 (로딩 중 / 요청 실패) : 평소에는 숨김 -->
+      <div id="statusBox" class="status-box" aria-live="polite"></div>
+
       <!-- 현재 날씨 + 나들이 지수 -->
       <article class="card current-card" id="currentCard">
         <p class="card-placeholder">도시를 고르면 현재 날씨가 여기에 나와요</p>

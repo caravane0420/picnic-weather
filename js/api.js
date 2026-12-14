@@ -18,5 +18,49 @@ const WeatherAPI = {
 
     const cities = await response.json(); // 글자 → 자바스크립트 배열로 변환
     return cities;
+  },
+
+  /**
+   * 한 도시의 현재 날씨 + 시간별 + 7일 예보 조회 (Axios 사용 - 11주차)
+   * Axios는 JSON을 자동으로 객체로 바꿔 주고, 오류 응답(4xx, 5xx)이면 바로 catch로 보내 줍니다.
+   * @param {Object} city - cities.json의 도시 객체 (lat, lon 사용)
+   * @returns {Promise<Object>} Open-Meteo 응답 데이터
+   */
+  getWeather: async function (city) {
+    const response = await axios.get(CONFIG.WEATHER_URL, {
+      // 주소 뒤의 ?latitude=...&longitude=... 부분을 객체로 넘기면 Axios가 만들어 줌
+      params: {
+        latitude: city.lat,
+        longitude: city.lon,
+        current: 'temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m',
+        hourly: 'temperature_2m,precipitation_probability',
+        daily: 'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max',
+        timezone: CONFIG.TIMEZONE,
+        forecast_days: 7
+      },
+      timeout: CONFIG.REQUEST_TIMEOUT
+    });
+    return response.data;
+  },
+
+  /**
+   * 오류 객체를 사용자에게 보여 줄 문장으로 바꾸기
+   * @param {Error} error - catch에서 받은 오류
+   * @returns {string}
+   */
+  getErrorMessage: function (error) {
+    // 인터넷이 끊긴 경우는 원인이 분명하므로 따로 안내
+    if (navigator.onLine === false) {
+      return '인터넷 연결을 확인해 주세요.';
+    }
+    // Axios 시간 초과
+    if (error.code === 'ECONNABORTED') {
+      return '날씨 서버의 응답이 너무 늦어요. 잠시 후 다시 시도해 주세요.';
+    }
+    // 서버가 오류 상태 코드로 응답한 경우 (예: 400, 404, 500)
+    if (error.response) {
+      return '날씨 서버가 요청을 처리하지 못했어요. (상태 코드 ' + error.response.status + ')';
+    }
+    return '날씨 정보를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.';
   }
 };

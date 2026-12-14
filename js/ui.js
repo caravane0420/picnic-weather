@@ -96,12 +96,94 @@ const UI = {
   },
 
   /**
-   * 현재 날씨 카드에 선택한 도시 이름 표시 (날씨 조회는 다음 단계에서 추가)
-   * @param {Object} city
+   * [상태 안내: 로딩 중] 스피너 + 문구, 카드 영역은 반투명
+   * @param {string} cityName
    */
-  renderSelectedCity: function (city) {
+  showLoading: function (cityName) {
+    const $box = $('#statusBox').empty().removeClass().addClass('status-box status-loading');
+    $('<span>').addClass('spinner').attr('aria-hidden', 'true').appendTo($box);
+    $('<span>').text(cityName + ' 날씨를 불러오는 중…').appendTo($box);
+    $box.show();
+    $('.content').addClass('is-loading').attr('aria-busy', 'true');
+  },
+
+  /** 로딩 표시 해제 (실패 안내가 떠 있으면 그건 남겨 둠) */
+  hideLoading: function () {
+    if ($('#statusBox').hasClass('status-loading')) {
+      $('#statusBox').hide().empty();
+    }
+    $('.content').removeClass('is-loading').removeAttr('aria-busy');
+  },
+
+  /**
+   * [상태 안내: 요청 실패] 빨간 안내 박스 + 원인 문구 + 다시 시도 버튼
+   * @param {string} message - 원인 문구
+   */
+  showError: function (message) {
+    const $box = $('#statusBox').empty().removeClass().addClass('status-box status-error');
+    $box.attr('role', 'alert');
+    $('<span>').addClass('status-icon').text('⚠️').appendTo($box);
+    $('<p>').addClass('status-message').text(message).appendTo($box);
+    $('<button>')
+      .attr('type', 'button')
+      .addClass('btn-retry')
+      .text('다시 시도')
+      .appendTo($box);
+    $box.show();
+  },
+
+  /** 상태 안내 박스 숨기기 */
+  clearStatus: function () {
+    $('#statusBox').hide().empty().removeAttr('role');
+  },
+
+  /**
+   * 현재 날씨 카드 그리기
+   * @param {Object} city - 도시 객체
+   * @param {Object} data - Open-Meteo 응답
+   */
+  renderCurrent: function (city, data) {
+    const current = data.current;
+    const info = getWeatherInfo(current.weather_code);
     const $card = $('#currentCard').empty();
-    $('<h2>').addClass('card-title').text('📍 ' + city.name).appendTo($card);
-    $('<p>').addClass('card-placeholder').text(city.desc).appendTo($card);
+
+    // 1) 머리: 도시 이름 + 새로고침 버튼
+    const $head = $('<div>').addClass('current-head').appendTo($card);
+    $('<h2>').addClass('current-city').text('📍 ' + city.name).appendTo($head);
+    $('<button>')
+      .attr({ type: 'button', 'aria-label': '날씨 새로고침', title: '새로고침' })
+      .addClass('btn-refresh')
+      .text('🔄')
+      .appendTo($head);
+
+    // 2) 본문: 큰 이모지 + 기온 + 날씨 설명
+    const $main = $('<div>').addClass('current-main').appendTo($card);
+    $('<span>').addClass('current-icon').text(info.icon).appendTo($main);
+    $('<span>').addClass('current-temp').text(Math.round(current.temperature_2m) + '°').appendTo($main);
+    $('<span>').addClass('current-desc').text(info.text).appendTo($main);
+
+    // 3) 자세한 정보: 체감, 습도, 바람
+    const details = [
+      { label: '체감', value: Math.round(current.apparent_temperature) + '°C' },
+      { label: '습도', value: current.relative_humidity_2m + '%' },
+      { label: '바람', value: current.wind_speed_10m + ' km/h' }
+    ];
+    const $list = $('<ul>').addClass('current-details').appendTo($card);
+    $.each(details, function (index, item) {
+      const $li = $('<li>').appendTo($list);
+      $('<span>').addClass('detail-label').text(item.label).appendTo($li);
+      $('<strong>').addClass('detail-value').text(item.value).appendTo($li);
+    });
+
+    // 4) 마지막 업데이트 시각
+    $('<p>').addClass('updated-at').text('마지막 업데이트: ' + UI.formatNow()).appendTo($card);
+  },
+
+  /**
+   * 지금 시각을 "오후 3:05" 같은 한국어 형식으로
+   * @returns {string}
+   */
+  formatNow: function () {
+    return new Date().toLocaleTimeString('ko-KR', { hour: 'numeric', minute: '2-digit' });
   }
 };

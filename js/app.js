@@ -7,7 +7,9 @@
 const App = {
   cities: [],          // cities.json에서 불러온 전체 도시
   currentType: 'all',  // 유형 필터 (all / 도심 / 바다 / 산·자연)
-  currentCityId: null  // 지금 보고 있는 도시 id
+  currentCityId: null, // 지금 보고 있는 도시 id
+  requestId: 0,        // 날씨 요청 번호 (가장 마지막 요청의 응답만 화면에 반영하기 위해)
+  weather: null        // 마지막으로 받은 날씨 데이터
 };
 
 /**
@@ -70,7 +72,7 @@ function applyFilter() {
 }
 
 /**
- * 도시 선택 (다음 단계에서 날씨 조회로 이어짐)
+ * 도시 선택 → 목록 강조 + 날씨 조회
  * @param {string} cityId
  */
 function selectCity(cityId) {
@@ -80,7 +82,58 @@ function selectCity(cityId) {
   }
   App.currentCityId = cityId;
   UI.markSelectedCity(cityId);
-  UI.renderSelectedCity(city);
+  loadWeather(city);
+}
+
+/**
+ * 날씨 조회 흐름: 로딩 표시 → Axios 요청 → 성공하면 그리기 / 실패하면 안내 → 로딩 해제
+ * @param {Object} city
+ */
+async function loadWeather(city) {
+  // 이번 요청에 번호를 붙임. 도시를 빠르게 여러 번 바꾸면
+  // 늦게 도착한 예전 응답이 최신 화면을 덮어쓰지 않도록 번호를 비교함
+  App.requestId = App.requestId + 1;
+  const myRequestId = App.requestId;
+
+  UI.clearStatus();
+  UI.showLoading(city.name);
+
+  try {
+    const data = await WeatherAPI.getWeather(city);
+    if (myRequestId !== App.requestId) {
+      return; // 그 사이 다른 도시를 눌렀으면 이 응답은 버림
+    }
+    App.weather = data;
+    UI.renderCurrent(city, data);
+  } catch (error) {
+    if (myRequestId !== App.requestId) {
+      return;
+    }
+    console.error(error);
+    UI.showError(WeatherAPI.getErrorMessage(error));
+  } finally {
+    // 성공하든 실패하든 로딩 표시는 반드시 해제 (11주차 try/catch/finally)
+    if (myRequestId === App.requestId) {
+      UI.hideLoading();
+    }
+  }
+}
+
+/**
+ * 프로그램 시작: 도시 목록을 불러오고 기본 도시의 날씨를 보여 줌
+ */
+async function startApp() {
+  UI.clearStatus();
+  try {
+    App.cities = await WeatherAPI.loadCities();
+  } catch (error) {
+    console.error(error);
+    UI.showListError('도시 목록을 불러오지 못했어요.');
+    UI.showError('도시 목록을 불러오지 못했어요. 다시 시도해 주세요.');
+    return;
+  }
+  applyFilter();
+  selectCity(CONFIG.DEFAULT_CITY_ID);
 }
 
 /**
@@ -106,6 +159,20 @@ function bindEvents() {
     selectCity($(this).attr('data-id'));
   });
 
+  // 요청 실패 안내의 "다시 시도" 버튼
+  $('#statusBox').on('click', '.btn-retry', function () {
+    if (App.cities.length === 0) {
+      startApp();                       // 도시 목록부터 실패했으면 처음부터
+    } else {
+      selectCity(App.currentCityId);   // 날씨만 실패했으면 날씨만 다시
+    }
+  });
+
+  // 현재 날씨 카드의 새로고침 버튼 (카드 안 내용은 매번 새로 그려지므로 위임)
+  $('#currentCard').on('click', '.btn-refresh', function () {
+    selectCity(App.currentCityId);
+  });
+
   // "결과 없음" 안의 검색어 지우기 버튼 (이것도 동적 요소라 위임)
   $('#cityList').on('click', '.btn-clear-search', function () {
     $('#searchInput').val('').trigger('focus');
@@ -114,15 +181,7 @@ function bindEvents() {
 }
 
 // ===== 시작 =====
-$(document).ready(async function () {
+$(document).ready(function () {
   bindEvents();
-
-  try {
-    App.cities = await WeatherAPI.loadCities();
-    applyFilter();
-    selectCity(CONFIG.DEFAULT_CITY_ID);
-  } catch (error) {
-    console.error(error);
-    UI.showListError('도시 목록을 불러오지 못했어요. 페이지를 새로고침해 주세요.');
-  }
+  startApp();
 });
