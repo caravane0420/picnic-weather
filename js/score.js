@@ -135,6 +135,29 @@ const PicnicScore = {
   },
 
   /**
+   * 이번 주 주말(토·일) 평균 점수 계산 (TOP 5 추천용)
+   * @param {Array<Object>} days - buildDays() 결과 (7일)
+   * @returns {{average: number, weekendDays: Array<Object>}}
+   */
+  calcWeekend: function (days) {
+    const weekendDays = days.filter(function (day) {
+      const parts = day.date.split('-');
+      const dayOfWeek = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2])).getDay();
+      return dayOfWeek === 0 || dayOfWeek === 6;   // 0 = 일요일, 6 = 토요일
+    });
+
+    if (weekendDays.length === 0) {
+      return { average: 0, weekendDays: [] };
+    }
+
+    let total = 0;
+    weekendDays.forEach(function (day) {
+      total = total + day.result.score;
+    });
+    return { average: Math.round(total / weekendDays.length), weekendDays: weekendDays };
+  },
+
+  /**
    * 점수가 가장 높은 날의 위치(index) 찾기 (점수가 같으면 더 가까운 날)
    * @param {Array<Object>} days - buildDays()의 결과
    * @returns {number}

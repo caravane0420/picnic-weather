@@ -71,6 +71,32 @@ const WeatherAPI = {
   },
 
   /**
+   * 여러 도시의 7일 예보를 "한 번의 요청"으로 조회 (TOP 5 추천 배너용)
+   * Open-Meteo는 latitude=37.65,35.10 처럼 좌표를 쉼표로 이어 보내면
+   * 도시 순서대로 결과를 배열로 돌려줌 → 도시 20곳을 요청 20번이 아니라 1번으로 처리
+   * @param {Array<Object>} cities
+   * @returns {Promise<Array<Object>>} 도시 순서와 같은 순서의 응답 배열
+   */
+  getWeeklyForAll: async function (cities) {
+    const lats = cities.map(function (city) { return city.lat; });
+    const lons = cities.map(function (city) { return city.lon; });
+
+    const response = await axios.get(CONFIG.WEATHER_URL, {
+      params: {
+        latitude: lats.join(','),
+        longitude: lons.join(','),
+        daily: 'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max',
+        timezone: CONFIG.TIMEZONE,
+        forecast_days: 7
+      },
+      timeout: CONFIG.REQUEST_TIMEOUT
+    });
+
+    // 도시가 1곳이면 배열이 아니라 객체 하나가 오므로 배열로 맞춤
+    return Array.isArray(response.data) ? response.data : [response.data];
+  },
+
+  /**
    * 현재 미세먼지(PM10)·초미세먼지(PM2.5) 조회 (Axios)
    * 이 요청은 실패해도 날씨는 보여야 하므로, 부르는 쪽(app.js)에서 따로 catch 처리함
    * @param {Object} city

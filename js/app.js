@@ -182,6 +182,33 @@ async function loadWeather(city) {
 }
 
 /**
+ * 이번 주말 추천 도시 TOP 5: 모든 도시의 주말 평균 점수를 계산해 상위 5곳 표시
+ * 메인 날씨와 별도로 동작하며, 실패해도 이 영역에만 안내를 띄움
+ */
+async function loadTop5() {
+  UI.showTop5Status('도시 ' + App.cities.length + '곳의 주말 날씨를 비교하는 중…', false);
+  try {
+    const results = await WeatherAPI.getWeeklyForAll(App.cities);
+
+    // 도시마다 주말 평균 점수 계산 (응답 배열은 도시 순서와 같음)
+    const ranking = App.cities.map(function (city, index) {
+      const days = PicnicScore.buildDays(results[index].daily, null);
+      const weekend = PicnicScore.calcWeekend(days);
+      return { city: city, average: weekend.average, weekendDays: weekend.weekendDays };
+    });
+
+    // 점수 높은 순으로 정렬 후 5개만
+    ranking.sort(function (a, b) {
+      return b.average - a.average;
+    });
+    UI.renderTop5(ranking.slice(0, 5));
+  } catch (error) {
+    console.error(error);
+    UI.showTop5Status('추천 도시를 불러오지 못했어요. 위의 날씨 정보는 그대로 이용할 수 있어요.', true);
+  }
+}
+
+/**
  * 프로그램 시작: 도시 목록을 불러오고 기본 도시의 날씨를 보여 줌
  */
 async function startApp() {
@@ -199,6 +226,7 @@ async function startApp() {
   refreshFavorites();
 
   applyFilter();
+  loadTop5();   // 기다리지 않고(await 없이) 따로 진행
 
   // 마지막으로 본 도시가 있으면 그 도시부터, 없으면 기본 도시(서울 노원구)
   const lastCityId = AppStorage.getLastCity();
@@ -282,6 +310,15 @@ function bindEvents() {
       event.preventDefault();          // 스페이스가 페이지를 스크롤하지 않게
       selectCity($(this).attr('data-id'));
     }
+  });
+
+  // TOP 5 배너의 도시를 누르거나 Enter를 누르면 그 도시 날씨로 이동 후 위로 스크롤
+  $('#top5Wrapper').on('click keydown', '.top5-item', function (event) {
+    if (event.type === 'keydown' && event.key !== 'Enter') {
+      return;
+    }
+    selectCity($(this).attr('data-id'));
+    $('html, body').animate({ scrollTop: $('.layout').offset().top - 10 }, 300);
   });
 
   // "결과 없음" 안의 검색어 지우기 버튼 (이것도 동적 요소라 위임)

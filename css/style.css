@@ -761,6 +761,85 @@ h1, h2, h3 {
   font-size: 0.95rem;
 }
 
+/* ----- 이번 주말 추천 도시 TOP 5 ----- */
+.top5-section {
+  max-width: 1200px;
+  margin: 0 auto 16px;
+  padding: 0 20px;
+}
+
+.top5-desc {
+  margin: -6px 0 10px;
+  font-size: 0.85rem;
+  color: var(--text-sub);
+}
+
+.top5-status {
+  margin: 0;
+  color: var(--main-dark);
+  font-size: 0.9rem;
+}
+
+.top5-status.is-error {
+  color: var(--danger);
+}
+
+.top5-swiper {
+  padding-bottom: 30px;
+  --swiper-theme-color: var(--main);
+}
+
+.top5-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--main-light);
+  cursor: pointer;
+}
+
+.top5-rank {
+  font-size: 1.3rem;
+  font-weight: bold;
+  color: var(--main-dark);
+  min-width: 2.6em;
+}
+
+.top5-info {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.top5-name {
+  font-size: 1.1rem;
+}
+
+.top5-type,
+.top5-days {
+  font-size: 0.8rem;
+  color: var(--text-sub);
+}
+
+.top5-score {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+.top5-score strong {
+  font-size: 1.3rem;
+}
+
+.top5-score.grade-best { color: var(--grade-best); }
+.top5-score.grade-good { color: var(--grade-good); }
+.top5-score.grade-soso { color: var(--grade-soso); }
+.top5-score.grade-bad  { color: var(--grade-bad); }
+
 /* ----- 8. 푸터 ----- */
 .site-footer {
   text-align: center;

@@ -353,6 +353,70 @@ const UI = {
     }
   },
 
+  // TOP 5 배너용 Swiper (자동재생 + 무한 반복)
+  top5Swiper: null,
+
+  /**
+   * 이번 주말 추천 도시 TOP 5 배너 그리기
+   * @param {Array<Object>} ranking - [{ city, average, weekendDays }, ...] 점수 높은 순 5개
+   */
+  renderTop5: function (ranking) {
+    const $wrapper = $('#top5Wrapper').empty();
+
+    $.each(ranking, function (index, item) {
+      const grade = PicnicScore.getGrade(item.average);
+      const $slide = $('<div>').addClass('swiper-slide');
+      const $card = $('<div>')
+        .addClass('top5-item')
+        .attr({ 'data-id': item.city.id, tabindex: '0', role: 'button',
+                'aria-label': (index + 1) + '위 ' + item.city.name + ' 날씨 보기' })
+        .appendTo($slide);
+
+      $('<span>').addClass('top5-rank').text((index + 1) + '위').appendTo($card);
+      const $info = $('<div>').addClass('top5-info').appendTo($card);
+      $('<strong>').addClass('top5-name').text(item.city.name).appendTo($info);
+      $('<span>').addClass('top5-type').text(item.city.region + ' · ' + item.city.type).appendTo($info);
+
+      // 토·일 각각 이모지와 점수 (예: "토 ☀️ 81 · 일 🌤️ 77")
+      const dayTexts = item.weekendDays.map(function (day) {
+        const parts = day.date.split('-');
+        const dayOfWeek = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2])).getDay();
+        return (dayOfWeek === 6 ? '토 ' : '일 ') + getWeatherInfo(day.weatherCode).icon + ' ' + day.result.score;
+      });
+      $('<span>').addClass('top5-days').text(dayTexts.join(' · ')).appendTo($info);
+
+      const $score = $('<div>').addClass('top5-score grade-' + grade.grade).appendTo($card);
+      $('<strong>').text(item.average + '점').appendTo($score);
+      $('<span>').text(grade.label).appendTo($score);
+
+      $wrapper.append($slide);
+    });
+
+    if (UI.top5Swiper === null) {
+      // 12주차 자동재생 배너 응용: autoplay + loop
+      UI.top5Swiper = new Swiper('.top5-swiper', {
+        slidesPerView: 1,
+        spaceBetween: 12,
+        loop: true,
+        autoplay: { delay: 2500, disableOnInteraction: false, pauseOnMouseEnter: true },
+        pagination: { el: '.top5-pagination', clickable: true },
+        breakpoints: {
+          640: { slidesPerView: 2 }
+        }
+      });
+    }
+    $('#top5Status').hide();
+  },
+
+  /**
+   * TOP 5 영역 안에서만 쓰는 안내 문구 (로딩·실패). 메인 날씨 영역에는 영향 없음
+   * @param {string} message
+   * @param {boolean} isError
+   */
+  showTop5Status: function (message, isError) {
+    $('#top5Status').text(message).toggleClass('is-error', isError).show();
+  },
+
   /**
    * "이번 주 베스트 데이" 하이라이트 문구
    * @param {Array<Object>} days
