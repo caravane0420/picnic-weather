@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="7일 날씨와 대기질로 나들이 가기 좋은 날을 추천해 주는 웹페이지" />
+  <title>나들이 날씨 플래너</title>
+
+  <!-- Swiper 슬라이더 기본 스타일 (CDN) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+  <!-- 우리 스타일 (상대 경로: GitHub Pages 주소에서도 깨지지 않게) -->
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <h1 class="logo">🌤️ 나들이 날씨 플래너</h1>
+  </header>
+
+  <main class="layout">
+    <p>준비 중입니다.</p>
+  </main>
+
+  <footer class="site-footer">
+    <p>날씨 데이터: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a></p>
+    <p>2026001458 고진혁 · 프론트엔드 웹 개발 REPORT2</p>
+  </footer>
+
+  <!-- 외부 라이브러리 (순서 중요: jQuery를 가장 먼저) -->
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+  <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+
+  <!-- 우리 코드 (순서 중요: 앞 파일의 객체를 뒤 파일이 사용함) -->
+  <script src="./js/config.js"></script>
+  <script src="./js/storage.js"></script>
+  <script src="./js/api.js"></script>
+  <script src="./js/score.js"></script>
+  <script src="./js/ui.js"></script>
+  <script src="./js/chart.js"></script>
+  <script src="./js/effects.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>

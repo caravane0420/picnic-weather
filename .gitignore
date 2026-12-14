@@ -1,0 +1,18 @@
+# 작업 지시서 (저장소에는 올리지 않음)
+PROJECT_PLAN.md
+
+# 운영체제가 만드는 파일
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# 편집기·도구 설정
+.vscode/
+.idea/
+.claude/
+
+# Word/한글에서 파일을 열 때 생기는 임시 파일
+~$*
+
+# 혹시 모를 패키지 폴더 (이 프로젝트는 npm을 쓰지 않음)
+node_modules/
