@@ -16,3 +16,6 @@ desktop.ini
 
 # 혹시 모를 패키지 폴더 (이 프로젝트는 npm을 쓰지 않음)
 node_modules/
+
+# 제출용 PDF (docs/report/report-preview.pdf와 같은 내용)
+제출/
