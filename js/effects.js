@@ -7,13 +7,15 @@
 const Effects = {
   /**
    * [효과 1] 토스트 알림: 오른쪽 아래에 잠깐 나타났다 사라지는 안내
-   * stop(true, true): 이전 토스트가 아직 움직이는 중이면 대기열을 비우고 끝 상태로 보냄
+   * finish(): 이전 토스트가 아직 남아 있으면 대기열(delay 포함)을 모두 끝내 버림
    * → 새 문구로 fadeIn → 2초 기다림(delay) → fadeOut  (한 줄 체이닝)
+   * ※ 처음엔 stop(true, true)를 썼는데, 이전 토스트의 delay(2000) 타이머가 남아서
+   *   새 토스트가 2초를 다 채우지 못하고 일찍 사라졌음 → finish()로 수정 (docs/dev-log.md 6번)
    * @param {string} message
    */
   toast: function (message) {
     $('#toast')
-      .stop(true, true)
+      .finish()
       .text(message)
       .fadeIn(200)
       .delay(2000)
