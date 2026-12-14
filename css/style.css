@@ -551,6 +551,49 @@ h1, h2, h3 {
   font-size: 1.2rem;
 }
 
+/* ----- 시간별 차트 ----- */
+.chart-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.chart-head .card-title {
+  margin-bottom: 0;
+}
+
+.chart-tabs {
+  display: flex;
+  gap: 4px;
+  background: var(--main-light);
+  border-radius: 999px;
+  padding: 3px;
+}
+
+.chart-tab {
+  border: none;
+  background: transparent;
+  color: var(--text);
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 0.85rem;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.chart-tab.active {
+  background: var(--main);
+  color: #fff;
+}
+
+.chart-wrap {
+  position: relative;   /* Chart.js 반응형 크기 계산에 필요 */
+  height: 260px;
+}
+
 /* ----- 8. 푸터 ----- */
 .site-footer {
   text-align: center;

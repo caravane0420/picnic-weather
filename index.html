@@ -81,8 +81,17 @@
 
       <!-- 시간별 차트 -->
       <article class="card chart-card">
-        <h2 class="card-title">📈 앞으로 48시간</h2>
-        <p class="card-placeholder">시간별 차트 자리</p>
+        <div class="chart-head">
+          <h2 class="card-title">📈 앞으로 48시간</h2>
+          <!-- 차트 탭 버튼 -->
+          <div id="chartTabs" class="chart-tabs" role="group" aria-label="차트 종류">
+            <button type="button" class="chart-tab active" data-mode="temp" aria-pressed="true">🌡️ 기온</button>
+            <button type="button" class="chart-tab" data-mode="rain" aria-pressed="false">☔ 강수확률</button>
+          </div>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="hourlyChart" aria-label="앞으로 48시간 시간별 날씨 차트" role="img"></canvas>
+        </div>
       </article>
     </section>
   </main>

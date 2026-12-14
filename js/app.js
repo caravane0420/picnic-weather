@@ -113,6 +113,7 @@ async function loadWeather(city) {
     UI.renderTodayScore(days[0].result);
     UI.renderForecast(days, bestIndex);
     UI.renderBestDay(days, bestIndex);
+    HourlyChart.setData(data.hourly, data.current.time);
   } catch (error) {
     if (myRequestId !== App.requestId) {
       return;
@@ -179,6 +180,13 @@ function bindEvents() {
   // 현재 날씨 카드의 새로고침 버튼 (카드 안 내용은 매번 새로 그려지므로 위임)
   $('#currentCard').on('click', '.btn-refresh', function () {
     selectCity(App.currentCityId);
+  });
+
+  // 차트 탭 버튼: 누른 탭만 active로 바꾸고 차트 데이터 교체
+  $('#chartTabs').on('click', '.chart-tab', function () {
+    $(this).addClass('active').attr('aria-pressed', 'true')
+      .siblings().removeClass('active').attr('aria-pressed', 'false');
+    HourlyChart.setMode($(this).data('mode'));
   });
 
   // "결과 없음" 안의 검색어 지우기 버튼 (이것도 동적 요소라 위임)
