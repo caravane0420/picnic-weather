@@ -66,8 +66,17 @@
 
       <!-- 7일 예보 -->
       <article class="card forecast-card">
-        <h2 class="card-title">📅 7일 예보</h2>
-        <p class="card-placeholder">7일 예보 슬라이드 자리</p>
+        <h2 class="card-title">📅 7일 예보와 나들이 지수</h2>
+        <!-- 이번 주 베스트 데이 하이라이트 -->
+        <p id="bestDay" class="best-day"></p>
+
+        <!-- Swiper 슬라이더: 슬라이드(.swiper-slide)는 jQuery로 만들어 넣음 -->
+        <div class="swiper forecast-swiper">
+          <div class="swiper-wrapper" id="forecastWrapper"></div>
+          <div class="swiper-pagination"></div>
+          <div class="swiper-button-prev" aria-label="이전 날"></div>
+          <div class="swiper-button-next" aria-label="다음 날"></div>
+        </div>
       </article>
 
       <!-- 시간별 차트 -->

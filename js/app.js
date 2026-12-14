@@ -104,7 +104,15 @@ async function loadWeather(city) {
       return; // 그 사이 다른 도시를 눌렀으면 이 응답은 버림
     }
     App.weather = data;
+
+    // 7일 각각의 나들이 지수 계산 → 가장 좋은 날 찾기
+    const days = PicnicScore.buildDays(data.daily);
+    const bestIndex = PicnicScore.findBestDayIndex(days);
+
     UI.renderCurrent(city, data);
+    UI.renderTodayScore(days[0].result);
+    UI.renderForecast(days, bestIndex);
+    UI.renderBestDay(days, bestIndex);
   } catch (error) {
     if (myRequestId !== App.requestId) {
       return;

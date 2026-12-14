@@ -175,8 +175,128 @@ const UI = {
       $('<strong>').addClass('detail-value').text(item.value).appendTo($li);
     });
 
-    // 4) 마지막 업데이트 시각
+    // 4) 오늘의 나들이 지수 자리 (renderTodayScore가 채움)
+    $('<div>').addClass('score-box').appendTo($card);
+
+    // 5) 마지막 업데이트 시각
     $('<p>').addClass('updated-at').text('마지막 업데이트: ' + UI.formatNow()).appendTo($card);
+  },
+
+  /**
+   * 오늘의 나들이 지수: 점수 + 등급 문구 + 게이지 막대
+   * @param {{score: number, grade: string, label: string}} result - PicnicScore.calc() 결과
+   */
+  renderTodayScore: function (result) {
+    const $box = $('#currentCard .score-box').empty();
+
+    const $head = $('<div>').addClass('score-head').appendTo($box);
+    $('<span>').addClass('score-title').text('오늘의 나들이 지수').appendTo($head);
+    const $value = $('<span>').addClass('score-value').appendTo($head);
+    $('<strong>').addClass('score-number').text(result.score).appendTo($value);
+    $value.append('점 ');
+    $('<span>').addClass('score-label grade-' + result.grade).text(result.label).appendTo($value);
+
+    // 게이지: 바깥 막대(.gauge) 안의 채워진 막대(.gauge-fill) 너비 = 점수 %
+    const $gauge = $('<div>').addClass('gauge').appendTo($box);
+    $('<div>')
+      .addClass('gauge-fill grade-' + result.grade)
+      .css('width', result.score + '%')
+      .appendTo($gauge);
+  },
+
+  // Swiper 인스턴스 (처음 한 번만 만들고 다시 씀)
+  forecastSwiper: null,
+
+  /**
+   * 7일 예보 슬라이드 그리기
+   * 슬라이드를 jQuery로 모두 넣은 "뒤에" Swiper를 만들어야 슬라이드 개수를 제대로 셈
+   * @param {Array<Object>} days - PicnicScore.buildDays() 결과
+   * @param {number} bestIndex - 가장 좋은 날의 위치
+   */
+  renderForecast: function (days, bestIndex) {
+    const $wrapper = $('#forecastWrapper').empty();
+
+    $.each(days, function (index, day) {
+      const info = getWeatherInfo(day.weatherCode);
+      const $slide = $('<div>').addClass('swiper-slide');
+      const $card = $('<div>').addClass('day-card').appendTo($slide);
+
+      if (index === bestIndex) {
+        $card.addClass('is-best');
+        $('<span>').addClass('best-badge').text('👍 베스트').appendTo($card);
+      }
+
+      $('<p>').addClass('day-name').text(UI.formatDayLabel(day.date, index)).appendTo($card);
+      $('<p>').addClass('day-icon').text(info.icon).appendTo($card);
+      $('<p>').addClass('day-desc').text(info.text).appendTo($card);
+
+      const $temp = $('<p>').addClass('day-temp').appendTo($card);
+      $('<span>').addClass('temp-max').text(Math.round(day.tempMax) + '°').appendTo($temp);
+      $temp.append(' / ');
+      $('<span>').addClass('temp-min').text(Math.round(day.tempMin) + '°').appendTo($temp);
+
+      $('<p>').addClass('day-rain').text('☔ 강수확률 ' + day.precipProb + '%').appendTo($card);
+
+      const $score = $('<p>').addClass('day-score grade-' + day.result.grade).appendTo($card);
+      $('<strong>').text(day.result.score + '점').appendTo($score);
+      $('<span>').text(day.result.label).appendTo($score);
+
+      $wrapper.append($slide);
+    });
+
+    if (UI.forecastSwiper === null) {
+      // 처음: 슬라이드가 다 들어간 뒤 Swiper 생성 (12주차)
+      UI.forecastSwiper = new Swiper('.forecast-swiper', {
+        slidesPerView: 1.4,      // 모바일: 한 장 반 정도 보여서 옆으로 넘길 수 있다는 걸 알려 줌
+        spaceBetween: 12,
+        grabCursor: true,
+        pagination: { el: '.swiper-pagination', clickable: true },
+        navigation: { nextEl: '.swiper-button-next', prevEl: '.swiper-button-prev' },
+        breakpoints: {           // 화면이 넓어질수록 한 번에 보이는 카드 수 늘리기
+          480: { slidesPerView: 2.3 },
+          768: { slidesPerView: 3 },
+          1024: { slidesPerView: 4 }
+        }
+      });
+    } else {
+      // 두 번째부터: 새로 만들지 않고 슬라이드가 바뀐 것만 알려 준 뒤 처음으로 이동
+      UI.forecastSwiper.update();
+      UI.forecastSwiper.slideTo(0, 0);
+    }
+  },
+
+  /**
+   * "이번 주 베스트 데이" 하이라이트 문구
+   * @param {Array<Object>} days
+   * @param {number} bestIndex
+   */
+  renderBestDay: function (days, bestIndex) {
+    const best = days[bestIndex];
+    const dayText = UI.formatDayLabel(best.date, bestIndex);
+    let message = '🏆 ' + dayText + '이 가장 좋아요! 지수 ' + best.result.score + '점';
+    if (best.result.score < 40) {
+      message = message + ' (이번 주는 실내 나들이를 추천해요)';
+    }
+    $('#bestDay').text(message).attr('class', 'best-day grade-' + best.result.grade);
+  },
+
+  /**
+   * "2026-12-19" → "토요일(12/19)" / 첫날은 "오늘(12/15)", 둘째 날은 "내일(12/16)"
+   * @param {string} dateText - YYYY-MM-DD
+   * @param {number} index - 예보에서 몇 번째 날인지
+   * @returns {string}
+   */
+  formatDayLabel: function (dateText, index) {
+    const parts = dateText.split('-');                 // ["2026", "12", "19"]
+    const date = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+    const dayNames = ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'];
+    let name = dayNames[date.getDay()];
+    if (index === 0) {
+      name = '오늘';
+    } else if (index === 1) {
+      name = '내일';
+    }
+    return name + '(' + Number(parts[1]) + '/' + Number(parts[2]) + ')';
   },
 
   /**

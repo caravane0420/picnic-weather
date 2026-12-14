@@ -416,6 +416,141 @@ h1, h2, h3 {
   text-align: right;
 }
 
+/* ----- 나들이 지수 등급 색 (best / good / soso / bad) ----- */
+:root {
+  --grade-best: #2f9e5b;
+  --grade-good: #3a9ad9;
+  --grade-soso: #e0a12b;
+  --grade-bad: #8a94a0;
+}
+
+.score-label.grade-best, .day-score.grade-best, .best-day.grade-best { color: var(--grade-best); }
+.score-label.grade-good, .day-score.grade-good, .best-day.grade-good { color: var(--grade-good); }
+.score-label.grade-soso, .day-score.grade-soso, .best-day.grade-soso { color: var(--grade-soso); }
+.score-label.grade-bad,  .day-score.grade-bad,  .best-day.grade-bad  { color: var(--grade-bad); }
+
+/* ----- 오늘의 나들이 지수 게이지 ----- */
+.score-box {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--line);
+}
+
+.score-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+}
+
+.score-title {
+  font-weight: bold;
+}
+
+.score-number {
+  font-size: 1.8rem;
+}
+
+.score-label {
+  font-weight: bold;
+}
+
+.gauge {
+  margin-top: 8px;
+  height: 14px;
+  border-radius: 999px;
+  background: var(--main-light);
+  overflow: hidden;
+}
+
+.gauge-fill {
+  height: 100%;
+  width: 0;
+  border-radius: 999px;
+}
+
+.gauge-fill.grade-best { background: var(--grade-best); }
+.gauge-fill.grade-good { background: var(--grade-good); }
+.gauge-fill.grade-soso { background: var(--grade-soso); }
+.gauge-fill.grade-bad  { background: var(--grade-bad); }
+
+/* ----- 7일 예보 Swiper ----- */
+.best-day {
+  margin: 0 0 12px;
+  font-weight: bold;
+}
+
+.forecast-swiper {
+  padding: 4px 4px 36px;   /* 아래에 페이지네이션 점이 들어갈 공간 */
+  --swiper-theme-color: var(--main);
+  --swiper-navigation-size: 22px;
+}
+
+.day-card {
+  position: relative;
+  text-align: center;
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  padding: 14px 8px 12px;
+  background: var(--card);
+  height: 100%;
+}
+
+.day-card.is-best {
+  border-color: var(--grade-best);
+  background: #effaf3;
+}
+
+.best-badge {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  font-size: 0.7rem;
+  background: var(--grade-best);
+  color: #fff;
+  border-radius: 999px;
+  padding: 1px 7px;
+}
+
+.day-card p {
+  margin: 2px 0;
+}
+
+.day-name {
+  font-weight: bold;
+}
+
+.day-icon {
+  font-size: 2.2rem;
+}
+
+.day-desc,
+.day-rain {
+  font-size: 0.85rem;
+  color: var(--text-sub);
+}
+
+.temp-max {
+  color: #d9534f;
+  font-weight: bold;
+}
+
+.temp-min {
+  color: var(--main-dark);
+}
+
+.day-score {
+  margin-top: 6px !important;
+  display: flex;
+  flex-direction: column;
+  font-size: 0.85rem;
+}
+
+.day-score strong {
+  font-size: 1.2rem;
+}
+
 /* ----- 8. 푸터 ----- */
 .site-footer {
   text-align: center;
