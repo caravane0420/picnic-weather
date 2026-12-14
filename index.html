@@ -12,14 +12,52 @@
   <link rel="stylesheet" href="./css/style.css" />
 </head>
 <body>
+  <!-- ===== 헤더 ===== -->
   <header class="site-header">
-    <h1 class="logo">🌤️ 나들이 날씨 플래너</h1>
+    <div class="header-inner">
+      <h1 class="logo">🌤️ 나들이 날씨 플래너</h1>
+    </div>
   </header>
 
+  <!-- ===== 즐겨찾기 칩 영역 ===== -->
+  <section class="favorite-bar" aria-label="즐겨찾기 도시">
+    <span class="favorite-title">⭐ 즐겨찾기</span>
+    <ul id="favoriteChips" class="chip-list">
+      <li class="chip-empty">아직 즐겨찾기한 도시가 없어요</li>
+    </ul>
+  </section>
+
   <main class="layout">
-    <p>준비 중입니다.</p>
+    <!-- ===== 왼쪽(모바일은 위쪽): 도시 찾기 ===== -->
+    <aside class="panel city-panel">
+      <h2 class="panel-title">도시 찾기</h2>
+      <ul id="cityList" class="city-list">
+        <li class="list-placeholder">도시 목록이 여기에 나와요</li>
+      </ul>
+    </aside>
+
+    <!-- ===== 오른쪽: 날씨 정보 ===== -->
+    <section class="content">
+      <!-- 현재 날씨 + 나들이 지수 -->
+      <article class="card current-card" id="currentCard">
+        <p class="card-placeholder">도시를 고르면 현재 날씨가 여기에 나와요</p>
+      </article>
+
+      <!-- 7일 예보 -->
+      <article class="card forecast-card">
+        <h2 class="card-title">📅 7일 예보</h2>
+        <p class="card-placeholder">7일 예보 슬라이드 자리</p>
+      </article>
+
+      <!-- 시간별 차트 -->
+      <article class="card chart-card">
+        <h2 class="card-title">📈 앞으로 48시간</h2>
+        <p class="card-placeholder">시간별 차트 자리</p>
+      </article>
+    </section>
   </main>
 
+  <!-- ===== 푸터 ===== -->
   <footer class="site-footer">
     <p>날씨 데이터: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a></p>
     <p>2026001458 고진혁 · 프론트엔드 웹 개발 REPORT2</p>

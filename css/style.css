@@ -1,5 +1,176 @@
-/* style.css - 나들이 날씨 플래너 스타일 (레이아웃은 다음 단계에서 작성) */
+/* =========================================================
+   style.css - 나들이 날씨 플래너 스타일
+   - 색은 :root 변수로 모아 두고 아래에서 var(--이름)으로 씁니다.
+   - 모바일(375px)부터 데스크톱(1280px)까지 깨지지 않게 만듭니다.
+   ========================================================= */
+
+/* ----- 1. 색상·크기 변수 ----- */
+:root {
+  --main: #3a9ad9;          /* 하늘색 메인 컬러 */
+  --main-dark: #1f6fa8;
+  --main-light: #e6f3fc;
+  --bg: #f3f8fc;            /* 페이지 배경 */
+  --card: #ffffff;          /* 카드 배경 */
+  --text: #24323f;
+  --text-sub: #6b7c8c;
+  --line: #dbe6ef;
+  --danger: #d64545;
+  --danger-light: #fdecec;
+  --radius: 16px;
+  --shadow: 0 2px 10px rgba(30, 80, 120, 0.08);
+}
+
+/* ----- 2. 기본 ----- */
+* {
+  box-sizing: border-box;
+}
+
 body {
   margin: 0;
   font-family: -apple-system, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+}
+
+a {
+  color: var(--main-dark);
+}
+
+h1, h2, h3 {
+  margin: 0;
+}
+
+/* ----- 3. 헤더 ----- */
+.site-header {
+  background: linear-gradient(120deg, #3a9ad9, #6cc3f0);
+  color: #fff;
+}
+
+.header-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 18px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.logo {
+  font-size: 1.4rem;
+}
+
+/* ----- 4. 즐겨찾기 칩 영역 ----- */
+.favorite-bar {
+  max-width: 1200px;
+  margin: 16px auto 0;
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.favorite-title {
+  font-weight: bold;
+  font-size: 0.95rem;
+}
+
+.chip-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip-empty {
+  color: var(--text-sub);
+  font-size: 0.9rem;
+}
+
+/* ----- 5. 전체 레이아웃: 왼쪽 도시 패널 + 오른쪽 내용 ----- */
+.layout {
+  max-width: 1200px;
+  margin: 16px auto;
+  padding: 0 20px;
+  display: grid;
+  grid-template-columns: 280px 1fr;   /* 왼쪽 280px 고정, 오른쪽은 남는 공간 */
+  gap: 20px;
+  align-items: start;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;   /* 안쪽 슬라이더·차트가 격자 밖으로 넘치지 않게 */
+}
+
+/* ----- 6. 카드 공통 ----- */
+.panel,
+.card {
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 20px;
+}
+
+.panel-title,
+.card-title {
+  font-size: 1.1rem;
+  margin-bottom: 12px;
+}
+
+.card-placeholder,
+.list-placeholder {
+  color: var(--text-sub);
+  margin: 0;
+}
+
+/* ----- 7. 도시 패널 ----- */
+.city-panel {
+  position: sticky;   /* 데스크톱에서 스크롤해도 도시 목록이 따라옴 */
+  top: 16px;
+}
+
+.city-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 520px;
+  overflow-y: auto;
+}
+
+/* ----- 8. 푸터 ----- */
+.site-footer {
+  text-align: center;
+  color: var(--text-sub);
+  font-size: 0.85rem;
+  padding: 24px 20px 32px;
+}
+
+.site-footer p {
+  margin: 4px 0;
+}
+
+/* ----- 9. 반응형: 태블릿 이하(768px)에서는 1단 세로 배치 ----- */
+@media (max-width: 768px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+
+  .city-panel {
+    position: static;
+  }
+
+  .city-list {
+    max-height: 240px;   /* 모바일에서는 목록을 짧게 해서 날씨가 금방 보이게 */
+  }
+
+  .logo {
+    font-size: 1.15rem;
+  }
 }
