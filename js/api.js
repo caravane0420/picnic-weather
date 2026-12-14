@@ -3,6 +3,25 @@
  * fetch로 저장소 안의 cities.json을, Axios로 Open-Meteo 날씨·대기질 API를 조회합니다.
  */
 const WeatherAPI = {
+  /*
+   * 시연·보고서 캡처용 demo 모드 (주소 뒤에 붙여서 사용)
+   *  - ?demo=error : 날씨 API 주소를 일부러 틀리게 해서 "요청 실패" 화면을 보여 줌
+   *  - ?demo=slow  : 요청 전에 1.5초 기다려서 "로딩 중" 화면을 캡처할 수 있게 함
+   * 아무것도 안 붙이면 null → 평소처럼 동작
+   */
+  DEMO_MODE: new URLSearchParams(window.location.search).get('demo'),
+  DEMO_DELAY: 1500,
+
+  /**
+   * 정해진 시간만큼 기다리는 Promise (demo=slow에서 사용)
+   * @param {number} ms - 밀리초
+   */
+  wait: function (ms) {
+    return new Promise(function (resolve) {
+      setTimeout(resolve, ms);
+    });
+  },
+
   /**
    * 도시 목록 불러오기 (fetch 사용 - 10주차)
    * 저장소 안에 있는 JSON 파일이라 별도 라이브러리 없이 fetch로 충분합니다.
@@ -27,7 +46,15 @@ const WeatherAPI = {
    * @returns {Promise<Object>} Open-Meteo 응답 데이터
    */
   getWeather: async function (city) {
-    const response = await axios.get(CONFIG.WEATHER_URL, {
+    let url = CONFIG.WEATHER_URL;
+    if (WeatherAPI.DEMO_MODE === 'error') {
+      url = url + '-demo-error';             // 없는 주소 → 서버가 404로 응답
+    }
+    if (WeatherAPI.DEMO_MODE === 'slow') {
+      await WeatherAPI.wait(WeatherAPI.DEMO_DELAY);
+    }
+
+    const response = await axios.get(url, {
       // 주소 뒤의 ?latitude=...&longitude=... 부분을 객체로 넘기면 Axios가 만들어 줌
       params: {
         latitude: city.lat,

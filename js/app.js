@@ -276,6 +276,14 @@ function bindEvents() {
     HourlyChart.setMode($(this).data('mode'));
   });
 
+  // 키보드 접근성: 목록에서 Tab으로 도시에 간 뒤 Enter나 스페이스로 선택
+  $('#cityList').on('keydown', '.city-item', function (event) {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();          // 스페이스가 페이지를 스크롤하지 않게
+      selectCity($(this).attr('data-id'));
+    }
+  });
+
   // "결과 없음" 안의 검색어 지우기 버튼 (이것도 동적 요소라 위임)
   $('#cityList').on('click', '.btn-clear-search', function () {
     $('#searchInput').val('').trigger('focus');
@@ -286,6 +294,7 @@ function bindEvents() {
 // ===== 시작 =====
 $(document).ready(function () {
   Effects.applyTheme(AppStorage.getTheme());   // 저장된 테마 먼저 적용
+  UI.showDemoBanner(WeatherAPI.DEMO_MODE);     // ?demo=... 로 열었으면 안내 띠 표시
   bindEvents();
   startApp();
 });

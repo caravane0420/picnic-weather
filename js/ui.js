@@ -17,14 +17,15 @@ const UI = {
     $.each(cities, function (index, city) {
       const $item = $('<li>')
         .addClass('city-item')
-        .attr('data-id', city.id);
+        .attr('data-id', city.id)
+        .attr('tabindex', '0');       // 키보드 Tab으로도 이동할 수 있게
 
       $('<span>').addClass('city-name').text(city.name).appendTo($item);
       $('<span>').addClass('city-meta').text(city.region + ' · ' + city.type).appendTo($item);
       $('<span>').addClass('city-desc').text(city.desc).appendTo($item);
 
       if (city.id === selectedId) {
-        $item.addClass('selected');
+        $item.addClass('selected').attr('aria-current', 'true');
       }
 
       $list.append($item);
@@ -80,10 +81,10 @@ const UI = {
    * @param {string} cityId
    */
   markSelectedCity: function (cityId) {
-    $('#cityList .city-item').removeClass('selected');
+    $('#cityList .city-item').removeClass('selected').removeAttr('aria-current');
     $('#cityList .city-item').filter(function () {
       return $(this).attr('data-id') === cityId;
-    }).addClass('selected');
+    }).addClass('selected').attr('aria-current', 'true');
   },
 
   /**
@@ -364,6 +365,24 @@ const UI = {
       name = '내일';
     }
     return name + '(' + Number(parts[1]) + '/' + Number(parts[2]) + ')';
+  },
+
+  /**
+   * demo 모드일 때 헤더 아래에 안내 띠 표시 (채점자·시연자가 일부러 만든 상황임을 알 수 있게)
+   * @param {string} mode - 'error' 또는 'slow'
+   */
+  showDemoBanner: function (mode) {
+    const messages = {
+      error: '🧪 시연 모드(?demo=error): 날씨 요청이 일부러 실패하도록 설정되어 있어요.',
+      slow: '🧪 시연 모드(?demo=slow): 로딩 화면을 볼 수 있게 요청을 1.5초 늦추고 있어요.'
+    };
+    if (!messages[mode]) {
+      return;
+    }
+    $('<div>')
+      .addClass('demo-banner')
+      .text(messages[mode])
+      .insertAfter('.site-header');
   },
 
   /**
