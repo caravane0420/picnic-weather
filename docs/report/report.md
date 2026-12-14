@@ -21,7 +21,7 @@
 |---|---|---|---|---|
 | 필수 | R1 화면 및 기능 | 핵심 기능 5개: F1 도시 검색·필터, F2 날씨·나들이 지수·7일 예보, F3 즐겨찾기, F4 시간별 차트, F5 미세먼지 | index.html, css/style.css, js/*.js | 3-1 |
 | 필수 | R2 jQuery | **핵심 기능의** 이벤트(input·click·keydown, 이벤트 위임)와 DOM 생성·변경(목록·카드·칩) | app.js bindEvents(), ui.js render…() | 3-2 |
-| 필수 | R3 GitHub·배포 | 커밋 15회(모든 커밋에 이유 본문), GitHub Pages 배포 | git log, 배포 URL | 4, 5 |
+| 필수 | R3 GitHub·배포 | 기능 단위 커밋 16회 이상(모든 커밋에 이유 본문), GitHub Pages 배포 | git log, 배포 URL | 4, 5 |
 | 선택 | S1 외부 라이브러리 | Swiper(7일 예보, TOP 5 자동재생 배너), Chart.js(48시간 차트) | ui.js renderForecast(), chart.js | 3-3 |
 | 선택 | S2 비동기 통신 | fetch(cities.json), Axios(Open-Meteo 날씨·대기질·20개 도시) | api.js | 3-4 |
 | 선택 | S3 상태 안내 | 로딩 중·요청 실패·결과 없음·입력 오류·처리 완료 5종 구분 | ui.js show…(), effects.js toast() | 3-5 |
