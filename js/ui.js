@@ -82,9 +82,29 @@ const UI = {
    */
   markSelectedCity: function (cityId) {
     $('#cityList .city-item').removeClass('selected').removeAttr('aria-current');
-    $('#cityList .city-item').filter(function () {
+    const $selected = $('#cityList .city-item').filter(function () {
       return $(this).attr('data-id') === cityId;
     }).addClass('selected').attr('aria-current', 'true');
+
+    UI.scrollListTo($selected);
+  },
+
+  /**
+   * 선택된 도시가 목록의 보이는 범위 밖에 있으면 그 위치까지 목록만 스크롤
+   * (마지막 도시를 불러오거나 즐겨찾기 칩으로 이동했을 때 목록 아래쪽에 숨어 있던 문제 해결)
+   * @param {jQuery} $item - 선택된 <li>
+   */
+  scrollListTo: function ($item) {
+    const $list = $('#cityList');
+    if ($item.length === 0) {
+      return;   // 검색·필터 때문에 목록에 없으면 아무것도 안 함
+    }
+    // 목록 맨 위에서 이 항목까지의 거리
+    const itemTop = $item.offset().top - $list.offset().top;
+    const itemBottom = itemTop + $item.outerHeight();
+    if (itemTop < 0 || itemBottom > $list.innerHeight()) {
+      $list.scrollTop($list.scrollTop() + itemTop - 8);
+    }
   },
 
   /**
