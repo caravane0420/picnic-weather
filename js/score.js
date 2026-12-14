@@ -9,6 +9,7 @@
  *  - 비:   강수확률(%) × 0.5 만큼 감점
  *  - 바람: 최대풍속이 20km/h를 넘으면 넘은 1km/h마다 -1점
  *  - 날씨: 뇌우(95~99) -20점, 눈(71~77, 85~86) -10점
+ *  - 미세먼지(오늘만): 초미세먼지(PM2.5) 등급 보통 -5, 나쁨 -20, 매우나쁨 -35
  *  - 마지막에 0~100 사이로 자름
  */
 const PicnicScore = {
@@ -25,6 +26,7 @@ const PicnicScore = {
    * @param {number} input.precipProb  - 강수확률 최대(%)
    * @param {number} input.windMax     - 최대풍속(km/h)
    * @param {number} input.weatherCode - WMO 날씨 코드
+   * @param {number} [input.pm25]      - 초미세먼지(㎍/㎥), 오늘만 있음 (없으면 감점 안 함)
    * @returns {{score: number, grade: string, label: string}}
    */
   calc: function (input) {
@@ -53,7 +55,13 @@ const PicnicScore = {
       score = score - 10;
     }
 
-    // 5) 0~100 사이로 자르고 정수로 반올림
+    // 5) 초미세먼지: 값이 있을 때(오늘)만 등급에 따라 감점
+    if (typeof input.pm25 === 'number') {
+      const pmPenalty = [0, 5, 20, 35];   // 좋음, 보통, 나쁨, 매우나쁨
+      score = score - pmPenalty[PicnicScore.getPmGrade('pm25', input.pm25).level];
+    }
+
+    // 6) 0~100 사이로 자르고 정수로 반올림
     score = Math.round(Math.max(0, Math.min(100, score)));
 
     const gradeInfo = PicnicScore.getGrade(score);
@@ -79,11 +87,33 @@ const PicnicScore = {
   },
 
   /**
+   * 미세먼지 등급 (한국 환경부 기준)
+   *  - PM10 : 0~30 좋음 / 31~80 보통 / 81~150 나쁨 / 151 이상 매우나쁨
+   *  - PM2.5: 0~15 좋음 / 16~35 보통 / 36~75 나쁨 / 76 이상 매우나쁨
+   * @param {string} type - 'pm10' 또는 'pm25'
+   * @param {number} value - 농도(㎍/㎥)
+   * @returns {{level: number, label: string}} level 0(좋음)~3(매우나쁨)
+   */
+  getPmGrade: function (type, value) {
+    const limits = type === 'pm10' ? [30, 80, 150] : [15, 35, 75];
+    const labels = ['좋음', '보통', '나쁨', '매우나쁨'];
+    let level = 3;
+    for (let i = 0; i < limits.length; i++) {
+      if (value <= limits[i]) {
+        level = i;
+        break;
+      }
+    }
+    return { level: level, label: labels[level] };
+  },
+
+  /**
    * Open-Meteo의 daily 데이터(항목별 배열)를 "하루 = 객체 하나" 배열로 바꾸고 점수를 붙임
    * @param {Object} daily - 응답의 daily (time, temperature_2m_max, ... 배열들)
+   * @param {number|null} todayPm25 - 오늘의 초미세먼지 (모르면 null) → 첫날 점수에만 반영
    * @returns {Array<Object>} [{ date, tempMax, tempMin, precipProb, windMax, weatherCode, result }, ...]
    */
-  buildDays: function (daily) {
+  buildDays: function (daily, todayPm25) {
     const days = [];
     for (let i = 0; i < daily.time.length; i++) {
       const day = {
@@ -94,6 +124,10 @@ const PicnicScore = {
         windMax: daily.wind_speed_10m_max[i],
         weatherCode: daily.weather_code[i]
       };
+      // 미세먼지 예보는 쓰지 않고, 지금 측정값만 오늘(첫날)에 반영
+      if (i === 0 && typeof todayPm25 === 'number') {
+        day.pm25 = todayPm25;
+      }
       day.result = PicnicScore.calc(day);
       days.push(day);
     }

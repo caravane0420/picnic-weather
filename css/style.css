@@ -16,8 +16,26 @@
   --line: #dbe6ef;
   --danger: #d64545;
   --danger-light: #fdecec;
+  --best-light: #effaf3;    /* 베스트 데이 카드 배경 */
   --radius: 16px;
   --shadow: 0 2px 10px rgba(30, 80, 120, 0.08);
+}
+
+/* ----- 다크 모드: body에 .dark가 붙으면 변수 값만 바꿔서 전체 색이 바뀜 ----- */
+body.dark {
+  --bg: #121c25;
+  --card: #1d2a36;
+  --text: #e3eaf0;
+  --text-sub: #9fb0bf;
+  --line: #31434f;
+  --main-light: #22384a;
+  --danger-light: #3b2226;
+  --best-light: #1f3a2b;
+  --shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+}
+
+body.dark .site-header {
+  background: linear-gradient(120deg, #1c4a6e, #24597f);
 }
 
 /* ----- 2. 기본 ----- */
@@ -552,7 +570,7 @@ h1, h2, h3 {
 
 .day-card.is-best {
   border-color: var(--grade-best);
-  background: #effaf3;
+  background: var(--best-light);
 }
 
 .best-badge {
@@ -645,6 +663,34 @@ h1, h2, h3 {
 .chart-wrap {
   position: relative;   /* Chart.js 반응형 크기 계산에 필요 */
   height: 260px;
+}
+
+/* ----- 미세먼지 등급 표시 ----- */
+.pm-grade {
+  font-size: 0.75rem;
+  font-weight: bold;
+}
+
+.pm-level-0 { color: #2f7fd1; }   /* 좋음 */
+.pm-level-1 { color: #2f9e5b; }   /* 보통 */
+.pm-level-2 { color: #e08a1e; }   /* 나쁨 */
+.pm-level-3 { color: #d64545; }   /* 매우나쁨 */
+
+/* ----- 헤더 다크 모드 버튼 ----- */
+.btn-theme {
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  background: rgba(255, 255, 255, 0.15);
+  color: #fff;
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 0.85rem;
+  font-family: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btn-theme:hover {
+  background: rgba(255, 255, 255, 0.3);
 }
 
 /* ----- 계산 기준 패널 (S4 slideToggle) ----- */

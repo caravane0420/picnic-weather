@@ -141,8 +141,10 @@ const UI = {
    * 현재 날씨 카드 그리기
    * @param {Object} city - 도시 객체
    * @param {Object} data - Open-Meteo 응답
+   * @param {boolean} isFavorite - 즐겨찾기한 도시인지
+   * @param {{pm10: number, pm25: number}|null} air - 대기질 (실패했으면 null)
    */
-  renderCurrent: function (city, data, isFavorite) {
+  renderCurrent: function (city, data, isFavorite, air) {
     const current = data.current;
     const info = getWeatherInfo(current.weather_code);
     const $card = $('#currentBody').empty();
@@ -167,17 +169,22 @@ const UI = {
     $('<span>').addClass('current-temp').text(Math.round(current.temperature_2m) + '°').appendTo($main);
     $('<span>').addClass('current-desc').text(info.text).appendTo($main);
 
-    // 3) 자세한 정보: 체감, 습도, 바람
+    // 3) 자세한 정보: 체감, 습도, 바람, 미세먼지, 초미세먼지
     const details = [
       { label: '체감', value: Math.round(current.apparent_temperature) + '°C' },
       { label: '습도', value: current.relative_humidity_2m + '%' },
-      { label: '바람', value: current.wind_speed_10m + ' km/h' }
+      { label: '바람', value: current.wind_speed_10m + ' km/h' },
+      UI.buildAirDetail('미세먼지', 'pm10', air ? air.pm10 : null),
+      UI.buildAirDetail('초미세먼지', 'pm25', air ? air.pm25 : null)
     ];
     const $list = $('<ul>').addClass('current-details').appendTo($card);
     $.each(details, function (index, item) {
       const $li = $('<li>').appendTo($list);
       $('<span>').addClass('detail-label').text(item.label).appendTo($li);
       $('<strong>').addClass('detail-value').text(item.value).appendTo($li);
+      if (item.grade) {
+        $('<span>').addClass('pm-grade pm-level-' + item.level).text(item.grade).appendTo($li);
+      }
     });
 
     // 4) 오늘의 나들이 지수 자리 (renderTodayScore가 채움)
@@ -185,6 +192,21 @@ const UI = {
 
     // 5) 마지막 업데이트 시각
     $('<p>').addClass('updated-at').text('마지막 업데이트: ' + UI.formatNow()).appendTo($card);
+  },
+
+  /**
+   * 미세먼지 칸에 넣을 정보 만들기 (값이 없으면 "정보 없음")
+   * @param {string} label - 화면 이름
+   * @param {string} type - 'pm10' 또는 'pm25'
+   * @param {number|null} value
+   * @returns {{label: string, value: string, grade?: string, level?: number}}
+   */
+  buildAirDetail: function (label, type, value) {
+    if (typeof value !== 'number') {
+      return { label: label, value: '정보 없음' };
+    }
+    const grade = PicnicScore.getPmGrade(type, value);
+    return { label: label, value: Math.round(value) + ' ㎍/㎥', grade: grade.label, level: grade.level };
   },
 
   /**

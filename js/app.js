@@ -142,17 +142,23 @@ async function loadWeather(city) {
   UI.showLoading(city.name);
 
   try {
+    // 날씨와 대기질을 동시에 요청. 대기질은 실패해도 null로 바꿔서 날씨는 계속 보여 줌
+    const airPromise = WeatherAPI.getAirQuality(city).catch(function (error) {
+      console.warn('대기질 정보를 불러오지 못했어요:', error);
+      return null;
+    });
     const data = await WeatherAPI.getWeather(city);
+    const air = await airPromise;
     if (myRequestId !== App.requestId) {
       return; // 그 사이 다른 도시를 눌렀으면 이 응답은 버림
     }
     App.weather = data;
 
     // 7일 각각의 나들이 지수 계산 → 가장 좋은 날 찾기
-    const days = PicnicScore.buildDays(data.daily);
+    const days = PicnicScore.buildDays(data.daily, air ? air.pm25 : null);
     const bestIndex = PicnicScore.findBestDayIndex(days);
 
-    UI.renderCurrent(city, data, App.favorites.includes(city.id));
+    UI.renderCurrent(city, data, App.favorites.includes(city.id), air);
     UI.renderTodayScore(days[0].result);
     UI.renderForecast(days, bestIndex);
     UI.renderBestDay(days, bestIndex);
@@ -258,6 +264,11 @@ function bindEvents() {
     Effects.toggleCriteria($(this));
   });
 
+  // [S4] 다크 모드 토글 버튼
+  $('#btnTheme').on('click', function () {
+    Effects.toggleTheme();
+  });
+
   // 차트 탭 버튼: 누른 탭만 active로 바꾸고 차트 데이터 교체
   $('#chartTabs').on('click', '.chart-tab', function () {
     $(this).addClass('active').attr('aria-pressed', 'true')
@@ -274,6 +285,7 @@ function bindEvents() {
 
 // ===== 시작 =====
 $(document).ready(function () {
+  Effects.applyTheme(AppStorage.getTheme());   // 저장된 테마 먼저 적용
   bindEvents();
   startApp();
 });

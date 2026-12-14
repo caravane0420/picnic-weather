@@ -16,6 +16,8 @@
   <header class="site-header">
     <div class="header-inner">
       <h1 class="logo">🌤️ 나들이 날씨 플래너</h1>
+      <!-- 다크 모드 토글 (S4) -->
+      <button type="button" id="btnTheme" class="btn-theme" aria-pressed="false">🌙 다크 모드</button>
     </div>
   </header>
 
@@ -76,6 +78,7 @@
             <li>☔ <b>비</b>: 강수확률 × 0.5점 (예: 60% → −30점)</li>
             <li>💨 <b>바람</b>: 최대풍속 20km/h 초과분 1km/h마다 −1점</li>
             <li>⛈️ <b>날씨</b>: 뇌우 −20점, 눈 −10점</li>
+            <li>😷 <b>초미세먼지</b>(오늘만): 보통 −5점, 나쁨 −20점, 매우나쁨 −35점</li>
           </ul>
           <p class="criteria-grades">80점 이상 최고예요 😆 · 60~79 좋아요 🙂 · 40~59 그럭저럭 😐 · 39 이하 집이 최고 🏠</p>
           <p class="criteria-note">※ 겨울에는 기온 감점 때문에 점수가 전체적으로 낮게 나올 수 있어요.</p>

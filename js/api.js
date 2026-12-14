@@ -44,6 +44,26 @@ const WeatherAPI = {
   },
 
   /**
+   * 현재 미세먼지(PM10)·초미세먼지(PM2.5) 조회 (Axios)
+   * 이 요청은 실패해도 날씨는 보여야 하므로, 부르는 쪽(app.js)에서 따로 catch 처리함
+   * @param {Object} city
+   * @returns {Promise<{pm10: number, pm25: number}>}
+   */
+  getAirQuality: async function (city) {
+    const response = await axios.get(CONFIG.AIR_URL, {
+      params: {
+        latitude: city.lat,
+        longitude: city.lon,
+        current: 'pm10,pm2_5',
+        timezone: CONFIG.TIMEZONE
+      },
+      timeout: CONFIG.REQUEST_TIMEOUT
+    });
+    const current = response.data.current;
+    return { pm10: current.pm10, pm25: current.pm2_5 };
+  },
+
+  /**
    * 오류 객체를 사용자에게 보여 줄 문장으로 바꾸기
    * @param {Error} error - catch에서 받은 오류
    * @returns {string}

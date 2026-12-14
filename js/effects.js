@@ -66,5 +66,33 @@ const Effects = {
       .stop(true, true)
       .animate({ fontSize: '36px' }, 120)
       .animate({ fontSize: '26px' }, 180);
+  },
+
+  /**
+   * [효과 5] 다크 모드 적용 (애니메이션 없이 바로) - 페이지를 처음 열 때 사용
+   * @param {string} theme - 'light' 또는 'dark'
+   */
+  applyTheme: function (theme) {
+    const isDark = theme === 'dark';
+    $('body').toggleClass('dark', isDark);
+    $('#btnTheme')
+      .text(isDark ? '☀️ 라이트 모드' : '🌙 다크 모드')
+      .attr('aria-pressed', isDark ? 'true' : 'false');
+    HourlyChart.setTheme(isDark);
+  },
+
+  /**
+   * [효과 5] 다크 모드 전환: 화면을 살짝 어둡게(fadeTo) → 테마 바꾸기 → 다시 밝게
+   * 설정은 localStorage에 저장해서 다음에 열어도 유지
+   */
+  toggleTheme: function () {
+    const nextTheme = $('body').hasClass('dark') ? 'light' : 'dark';
+    $('.layout, .favorite-bar')
+      .stop(true, true)
+      .fadeTo(150, 0.2, function () {
+        Effects.applyTheme(nextTheme);
+      })
+      .fadeTo(250, 1);
+    AppStorage.saveTheme(nextTheme);
   }
 };

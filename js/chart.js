@@ -116,6 +116,19 @@ const HourlyChart = {
   },
 
   /**
+   * 다크 모드일 때 축 글자·격자 색을 밝게 바꿈
+   * Chart.defaults는 모든 차트의 기본값이라, 바꾼 뒤 update()하면 반영됨
+   * @param {boolean} isDark
+   */
+  setTheme: function (isDark) {
+    Chart.defaults.color = isDark ? '#c9d4de' : '#666';
+    Chart.defaults.borderColor = isDark ? 'rgba(255, 255, 255, 0.12)' : 'rgba(0, 0, 0, 0.1)';
+    if (HourlyChart.chart !== null) {
+      HourlyChart.chart.update();
+    }
+  },
+
+  /**
    * 탭 전환 (기온 ↔ 강수확률)
    * @param {string} mode - 'temp' 또는 'rain'
    */

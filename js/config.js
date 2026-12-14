@@ -10,6 +10,9 @@ const CONFIG = {
   // Open-Meteo 날씨 예보 API (API 키가 필요 없는 공개 API)
   WEATHER_URL: 'https://api.open-meteo.com/v1/forecast',
 
+  // Open-Meteo 대기질 API (미세먼지 PM10, 초미세먼지 PM2.5)
+  AIR_URL: 'https://air-quality-api.open-meteo.com/v1/air-quality',
+
   // 날짜가 하루 밀리지 않도록 한국 시간대로 요청
   TIMEZONE: 'Asia/Seoul',
 

@@ -8,7 +8,8 @@ const AppStorage = {
   // 저장할 때 쓰는 이름(키). 다른 사이트 값과 섞이지 않게 앞에 picnic.을 붙임
   KEYS: {
     FAVORITES: 'picnic.favorites',
-    LAST_CITY: 'picnic.lastCity'
+    LAST_CITY: 'picnic.lastCity',
+    THEME: 'picnic.theme'
   },
 
   /**
@@ -62,5 +63,15 @@ const AppStorage = {
   /** @param {string} cityId */
   saveLastCity: function (cityId) {
     AppStorage.write(AppStorage.KEYS.LAST_CITY, cityId);
+  },
+
+  /** 화면 테마: 'light' 또는 'dark' */
+  getTheme: function () {
+    return AppStorage.read(AppStorage.KEYS.THEME, 'light');
+  },
+
+  /** @param {string} theme */
+  saveTheme: function (theme) {
+    AppStorage.write(AppStorage.KEYS.THEME, theme);
   }
 };
