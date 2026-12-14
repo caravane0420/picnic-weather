@@ -8,6 +8,7 @@ const App = {
   cities: [],          // cities.json에서 불러온 전체 도시
   currentType: 'all',  // 유형 필터 (all / 도심 / 바다 / 산·자연)
   currentCityId: null, // 지금 보고 있는 도시 id
+  favorites: [],       // 즐겨찾기한 도시 id 배열 (localStorage에 저장)
   requestId: 0,        // 날씨 요청 번호 (가장 마지막 요청의 응답만 화면에 반영하기 위해)
   weather: null        // 마지막으로 받은 날씨 데이터
 };
@@ -81,8 +82,41 @@ function selectCity(cityId) {
     return;
   }
   App.currentCityId = cityId;
+  AppStorage.saveLastCity(cityId);   // 다음에 열면 이 도시부터 보여 주기 위해 저장
   UI.markSelectedCity(cityId);
   loadWeather(city);
+}
+
+/**
+ * 즐겨찾기 도시 id → 도시 객체 배열로 바꿔 칩 목록 그리기
+ */
+function refreshFavorites() {
+  const favoriteCities = App.favorites
+    .map(findCity)
+    .filter(function (city) {
+      return city !== undefined;   // cities.json에서 없어진 도시는 빼기
+    });
+  UI.renderFavorites(favoriteCities);
+}
+
+/**
+ * 즐겨찾기 추가/해제 (이미 있으면 빼고, 없으면 넣음)
+ * @param {string} cityId
+ */
+function toggleFavorite(cityId) {
+  const position = App.favorites.indexOf(cityId);
+  if (position === -1) {
+    App.favorites.push(cityId);
+  } else {
+    App.favorites.splice(position, 1);
+  }
+  AppStorage.saveFavorites(App.favorites);
+  refreshFavorites();
+
+  // 지금 보고 있는 도시라면 별 모양도 바꿈
+  if (cityId === App.currentCityId) {
+    UI.updateStar(App.favorites.includes(cityId));
+  }
 }
 
 /**
@@ -109,7 +143,7 @@ async function loadWeather(city) {
     const days = PicnicScore.buildDays(data.daily);
     const bestIndex = PicnicScore.findBestDayIndex(days);
 
-    UI.renderCurrent(city, data);
+    UI.renderCurrent(city, data, App.favorites.includes(city.id));
     UI.renderTodayScore(days[0].result);
     UI.renderForecast(days, bestIndex);
     UI.renderBestDay(days, bestIndex);
@@ -141,8 +175,19 @@ async function startApp() {
     UI.showError('도시 목록을 불러오지 못했어요. 다시 시도해 주세요.');
     return;
   }
+  // 저장된 즐겨찾기 불러오기
+  App.favorites = AppStorage.getFavorites();
+  refreshFavorites();
+
   applyFilter();
-  selectCity(CONFIG.DEFAULT_CITY_ID);
+
+  // 마지막으로 본 도시가 있으면 그 도시부터, 없으면 기본 도시(서울 노원구)
+  const lastCityId = AppStorage.getLastCity();
+  if (lastCityId && findCity(lastCityId)) {
+    selectCity(lastCityId);
+  } else {
+    selectCity(CONFIG.DEFAULT_CITY_ID);
+  }
 }
 
 /**
@@ -180,6 +225,19 @@ function bindEvents() {
   // 현재 날씨 카드의 새로고침 버튼 (카드 안 내용은 매번 새로 그려지므로 위임)
   $('#currentCard').on('click', '.btn-refresh', function () {
     selectCity(App.currentCityId);
+  });
+
+  // 현재 날씨 카드의 ☆ 버튼: 즐겨찾기 추가/해제
+  $('#currentCard').on('click', '.btn-star', function () {
+    toggleFavorite(App.currentCityId);
+  });
+
+  // 즐겨찾기 칩: 이름을 누르면 그 도시로 이동, ×를 누르면 삭제
+  $('#favoriteChips').on('click', '.chip-name', function () {
+    selectCity($(this).closest('.chip').attr('data-id'));
+  });
+  $('#favoriteChips').on('click', '.chip-remove', function () {
+    toggleFavorite($(this).closest('.chip').attr('data-id'));
   });
 
   // 차트 탭 버튼: 누른 탭만 active로 바꾸고 차트 데이터 교체

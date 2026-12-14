@@ -91,6 +91,59 @@ h1, h2, h3 {
   font-size: 0.9rem;
 }
 
+.chip {
+  display: flex;
+  align-items: center;
+  background: var(--card);
+  border: 1px solid var(--main);
+  border-radius: 999px;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+.chip button {
+  border: none;
+  background: transparent;
+  color: var(--text);
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.chip-name {
+  padding: 5px 4px 5px 12px;
+  font-size: 0.9rem;
+}
+
+.chip-name:hover {
+  color: var(--main-dark);
+  text-decoration: underline;
+}
+
+.chip-remove {
+  padding: 5px 10px 5px 6px;
+  font-size: 1rem;
+  color: var(--text-sub) !important;
+}
+
+.chip-remove:hover {
+  color: var(--danger) !important;
+}
+
+/* 현재 날씨 카드의 즐겨찾기 별 */
+.btn-star {
+  border: none;
+  background: transparent;
+  font-size: 1.6rem;
+  line-height: 1;
+  color: #c3ccd5;
+  cursor: pointer;
+  padding: 0 4px;
+}
+
+.btn-star.on {
+  color: #f5b301;
+}
+
 /* ----- 5. 전체 레이아웃: 왼쪽 도시 패널 + 오른쪽 내용 ----- */
 .layout {
   max-width: 1200px;
@@ -352,10 +405,10 @@ h1, h2, h3 {
 
 .current-city {
   font-size: 1.25rem;
-  margin-right: auto;   /* 버튼들을 오른쪽 끝으로 밀어냄 */
 }
 
 .btn-refresh {
+  margin-left: auto;    /* 새로고침 버튼을 오른쪽 끝으로 밀어냄 */
   border: 1px solid var(--line);
   background: var(--card);
   border-radius: 50%;

@@ -142,14 +142,19 @@ const UI = {
    * @param {Object} city - 도시 객체
    * @param {Object} data - Open-Meteo 응답
    */
-  renderCurrent: function (city, data) {
+  renderCurrent: function (city, data, isFavorite) {
     const current = data.current;
     const info = getWeatherInfo(current.weather_code);
     const $card = $('#currentCard').empty();
 
-    // 1) 머리: 도시 이름 + 새로고침 버튼
+    // 1) 머리: 도시 이름 + 즐겨찾기 별 + 새로고침 버튼
     const $head = $('<div>').addClass('current-head').appendTo($card);
     $('<h2>').addClass('current-city').text('📍 ' + city.name).appendTo($head);
+    $('<button>')
+      .attr('type', 'button')
+      .addClass('btn-star')
+      .appendTo($head);
+    UI.updateStar(isFavorite);
     $('<button>')
       .attr({ type: 'button', 'aria-label': '날씨 새로고침', title: '새로고침' })
       .addClass('btn-refresh')
@@ -180,6 +185,46 @@ const UI = {
 
     // 5) 마지막 업데이트 시각
     $('<p>').addClass('updated-at').text('마지막 업데이트: ' + UI.formatNow()).appendTo($card);
+  },
+
+  /**
+   * 즐겨찾기 별 버튼 모양 바꾸기 (★ 채워진 별 / ☆ 빈 별)
+   * @param {boolean} isFavorite
+   */
+  updateStar: function (isFavorite) {
+    $('#currentCard .btn-star')
+      .text(isFavorite ? '★' : '☆')
+      .toggleClass('on', isFavorite)
+      .attr('aria-pressed', isFavorite ? 'true' : 'false')
+      .attr('aria-label', isFavorite ? '즐겨찾기에서 빼기' : '즐겨찾기에 추가');
+  },
+
+  /**
+   * 상단 즐겨찾기 칩 목록 그리기
+   * @param {Array<Object>} cities - 즐겨찾기한 도시 객체 배열
+   */
+  renderFavorites: function (cities) {
+    const $chips = $('#favoriteChips').empty();
+
+    if (cities.length === 0) {
+      $('<li>').addClass('chip-empty').text('아직 즐겨찾기한 도시가 없어요 (도시 이름 옆 ☆를 눌러 보세요)').appendTo($chips);
+      return;
+    }
+
+    $.each(cities, function (index, city) {
+      const $chip = $('<li>').addClass('chip').attr('data-id', city.id);
+      $('<button>')
+        .attr('type', 'button')
+        .addClass('chip-name')
+        .text(city.name)
+        .appendTo($chip);
+      $('<button>')
+        .attr({ type: 'button', 'aria-label': city.name + ' 즐겨찾기 삭제' })
+        .addClass('chip-remove')
+        .text('×')
+        .appendTo($chip);
+      $chips.append($chip);
+    });
   },
 
   /**
